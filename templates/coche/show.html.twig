@@ -32,6 +32,16 @@
                 <td>{{ coche.color }}</td>
             </tr>
             <tr>
+                <th>Imagen</th>
+                <td>
+                    {% if coche.imagen %}
+                        <img src="{{ asset('uploads/' ~ coche.imagen) }}" alt="Imagen de {{ coche.matricula }}" width="200">
+                    {% else %}
+                        Sin imagen
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
                 <th>Disponible</th>
                 <td>{{ coche.disponible ? 'Yes' : 'No' }}</td>
             </tr>

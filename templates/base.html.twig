@@ -18,6 +18,29 @@
         {% endif %}
     </head>
     <body>
+        <nav>
+            {% if is_granted('ROLE_TRABAJADOR') %}
+                <a href="{{ path('app_coche_index') }}">Coches</a>
+                <a href="{{ path('app_compra_index') }}">Compras</a>
+                <a href="{{ path('app_venta_index') }}">Ventas</a>
+                <a href="{{ path('app_estadisticas') }}">Estadísticas</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_register') }}">Registrar usuario</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}">Cerrar sesión</a>
+            {% else %}
+                <a href="{{ path('app_coche_index') }}">Catálogo de coches</a>
+                <a href="{{ path('app_login') }}">Iniciar sesión</a>
+            {% endif %}
+        </nav>
+
+        {% for message in app.flashes('error') %}
+            <p>{{ message }}</p>
+        {% endfor %}
+        {% for message in app.flashes('success') %}
+            <p>{{ message }}</p>
+        {% endfor %}
+
         {% block body %}{% endblock %}
     </body>
 </html>

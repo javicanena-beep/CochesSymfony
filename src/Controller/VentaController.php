@@ -30,10 +30,19 @@ final class VentaController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $ventum->getCoche()->setDisponible(false);
+            $coche = $ventum->getCoche();
+            if ($coche === null || !$coche->isDisponible() || $coche->getCompras()->isEmpty()) {
+                $this->addFlash('error', 'Solo se puede vender un coche disponible que haya sido comprado.');
+
+                return $this->redirectToRoute('app_venta_new');
+            }
+
+            $coche->setDisponible(false);
 
             $entityManager->persist($ventum);
             $entityManager->flush();
+
+            $this->addFlash('success', 'Venta registrada correctamente.');
 
             return $this->redirectToRoute('app_venta_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -55,7 +64,7 @@ final class VentaController extends AbstractController
     #[Route('/{id}/edit', name: 'app_venta_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Venta $ventum, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(VentaType::class, $ventum);
+        $form = $this->createForm(VentaType::class, $ventum, ['edicion' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -74,8 +83,22 @@ final class VentaController extends AbstractController
     public function delete(Request $request, Venta $ventum, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$ventum->getId(), $request->getPayload()->getString('_token'))) {
+            $coche = $ventum->getCoche();
+            if (
+                $coche === null
+                || $coche->isDisponible()
+                || $coche->getVentas()->count() !== 1
+                || $coche->getCompras()->count() !== 1
+            ) {
+                $this->addFlash('error', 'No se puede eliminar esta venta porque forma parte del historial del coche.');
+
+                return $this->redirectToRoute('app_venta_index');
+            }
+
+            $coche->setDisponible(true);
             $entityManager->remove($ventum);
             $entityManager->flush();
+            $this->addFlash('success', 'Venta eliminada y coche marcado como disponible.');
         }
 
         return $this->redirectToRoute('app_venta_index', [], Response::HTTP_SEE_OTHER);

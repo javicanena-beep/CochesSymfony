@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Coche;
 use App\Entity\Compra;
+use App\Repository\CocheRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -18,7 +19,20 @@ class CompraType extends AbstractType
             ->add('vendedor')
             ->add('coche', EntityType::class, [
                 'class' => Coche::class,
-                'choice_label' => 'id',
+                'choice_label' => 'matricula',
+                'query_builder' => function (CocheRepository $repository) use ($options) {
+                    $queryBuilder = $repository->createQueryBuilder('c')
+                        ->where('c.disponible = :disponible')
+                        ->setParameter('disponible', false);
+
+                    if ($options['edicion'] && $options['data'] instanceof Compra && $options['data']->getCoche() !== null) {
+                        $queryBuilder->orWhere('c.id = :cocheActual')
+                            ->setParameter('cocheActual', $options['data']->getCoche()->getId());
+                    }
+
+                    return $queryBuilder;
+                },
+                'disabled' => $options['edicion'],
             ])
         ;
     }
@@ -27,6 +41,8 @@ class CompraType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Compra::class,
+            'edicion' => false,
         ]);
+        $resolver->setAllowedTypes('edicion', 'bool');
     }
 }

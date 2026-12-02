@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\CompraRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CompraRepository::class)]
 class Compra
@@ -14,9 +15,12 @@ class Compra
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'El precio es obligatorio.')]
+    #[Assert\Positive(message: 'El precio debe ser superior a cero.')]
     private ?float $precio = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'El vendedor es obligatorio.')]
     private ?string $vendedor = null;
 
     #[ORM\ManyToOne(inversedBy: 'compras')]

@@ -40,4 +40,12 @@ class CompraRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function getTotalGastado(): float
+    {
+        return (float) $this->createQueryBuilder('compra')
+            ->select('COALESCE(SUM(compra.precio), 0)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

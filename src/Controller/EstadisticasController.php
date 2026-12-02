@@ -17,12 +17,21 @@ class EstadisticasController extends AbstractController
         VentaRepository $ventaRepository,
         CocheRepository $cocheRepository
     ): Response {
+        $totalGastado = $compraRepository->getTotalGastado();
+        $totalIngresado = $ventaRepository->getTotalIngresado();
+
         return $this->render('estadisticas/index.html.twig', [
             'totalCompras' => $compraRepository->count([]),
             'totalVentas' => $ventaRepository->count([]),
             'cochesDisponibles' => $cocheRepository->count([
                 'disponible' => true,
             ]),
+            'cochesNoDisponibles' => $cocheRepository->count([
+                'disponible' => false,
+            ]),
+            'totalGastado' => $totalGastado,
+            'totalIngresado' => $totalIngresado,
+            'balance' => $totalIngresado - $totalGastado,
         ]);
     }
 }

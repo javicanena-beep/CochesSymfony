@@ -21,11 +21,19 @@ class VentaType extends AbstractType
             ->add('coche', EntityType::class, [
                 'class' => Coche::class,
                 'choice_label' => 'matricula',
-                'query_builder' => function (CocheRepository $repository) {
-                    return $repository->createQueryBuilder('c')
+                'query_builder' => function (CocheRepository $repository) use ($options) {
+                    $queryBuilder = $repository->createQueryBuilder('c')
                         ->where('c.disponible = :disponible')
                         ->setParameter('disponible', true);
+
+                    if ($options['edicion'] && $options['data'] instanceof Venta && $options['data']->getCoche() !== null) {
+                        $queryBuilder->orWhere('c.id = :cocheActual')
+                            ->setParameter('cocheActual', $options['data']->getCoche()->getId());
+                    }
+
+                    return $queryBuilder;
                 },
+                'disabled' => $options['edicion'],
             ])
         ;
     }
@@ -34,6 +42,8 @@ class VentaType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Venta::class,
+            'edicion' => false,
         ]);
+        $resolver->setAllowedTypes('edicion', 'bool');
     }
 }

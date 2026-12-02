@@ -30,10 +30,19 @@ final class CompraController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $compra->getCoche()->setDisponible(true);
+            $coche = $compra->getCoche();
+            if ($coche === null || $coche->isDisponible()) {
+                $this->addFlash('error', 'No se puede registrar una compra de un coche que ya está disponible.');
+
+                return $this->redirectToRoute('app_compra_new');
+            }
+
+            $coche->setDisponible(true);
 
             $entityManager->persist($compra);
             $entityManager->flush();
+
+            $this->addFlash('success', 'Compra registrada correctamente.');
 
             return $this->redirectToRoute('app_compra_index', [], Response::HTTP_SEE_OTHER);
         }
@@ -55,7 +64,7 @@ final class CompraController extends AbstractController
     #[Route('/{id}/edit', name: 'app_compra_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Compra $compra, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(CompraType::class, $compra);
+        $form = $this->createForm(CompraType::class, $compra, ['edicion' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -74,8 +83,22 @@ final class CompraController extends AbstractController
     public function delete(Request $request, Compra $compra, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$compra->getId(), $request->getPayload()->getString('_token'))) {
+            $coche = $compra->getCoche();
+            if (
+                $coche === null
+                || !$coche->isDisponible()
+                || $coche->getCompras()->count() !== 1
+                || $coche->getVentas()->count() !== 0
+            ) {
+                $this->addFlash('error', 'No se puede eliminar esta compra porque forma parte del historial del coche.');
+
+                return $this->redirectToRoute('app_compra_index');
+            }
+
+            $coche->setDisponible(false);
             $entityManager->remove($compra);
             $entityManager->flush();
+            $this->addFlash('success', 'Compra eliminada y coche marcado como no disponible.');
         }
 
         return $this->redirectToRoute('app_compra_index', [], Response::HTTP_SEE_OTHER);

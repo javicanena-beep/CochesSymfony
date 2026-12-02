@@ -7,6 +7,10 @@
     <p>Total compras: {{ totalCompras }}</p>
     <p>Total ventas: {{ totalVentas }}</p>
     <p>Coches disponibles: {{ cochesDisponibles }}</p>
+    <p>Coches no disponibles: {{ cochesNoDisponibles }}</p>
+    <p>Dinero gastado en compras: {{ totalGastado|number_format(2, ',', '.') }} €</p>
+    <p>Dinero ingresado en ventas: {{ totalIngresado|number_format(2, ',', '.') }} €</p>
+    <p>Balance económico: {{ balance|number_format(2, ',', '.') }} €</p>
 
     <a href="{{ path('app_coche_index') }}">Volver</a>
 

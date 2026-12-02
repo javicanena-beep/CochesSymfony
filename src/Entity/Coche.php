@@ -7,8 +7,12 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: CocheRepository::class)]
+#[UniqueEntity(fields: ['matricula'], message: 'Ya existe un coche con esa matrícula.')]
 class Coche
 {
     #[ORM\Id]
@@ -17,19 +21,28 @@ class Coche
     private ?int $id = null;
 
     #[ORM\Column(length: 10)]
+    #[Assert\NotBlank(message: 'La matrícula es obligatoria.')]
     private ?string $matricula = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'La fecha de ITV es obligatoria.')]
     private ?\DateTime $itv = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: 'La antigüedad es obligatoria.')]
+    #[Assert\PositiveOrZero(message: 'La antigüedad no puede ser negativa.')]
     private ?int $anios = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Assert\NotNull(message: 'La fecha de compra es obligatoria.')]
     private ?\DateTime $fechaCompra = null;
 
     #[ORM\Column(length: 30)]
+    #[Assert\NotBlank(message: 'El color es obligatorio.')]
     private ?string $color = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagen = null;
 
     #[ORM\Column]
     private ?bool $disponible = null;
@@ -117,6 +130,18 @@ class Coche
         return $this;
     }
 
+    public function getImagen(): ?string
+    {
+        return $this->imagen;
+    }
+
+    public function setImagen(?string $imagen): static
+    {
+        $this->imagen = $imagen;
+
+        return $this;
+    }
+
     public function isDisponible(): ?bool
     {
         return $this->disponible;
@@ -188,6 +213,24 @@ class Coche
 
         return $this;
     }
+
+    #[Assert\Callback]
+    public function validarFechaCompra(ExecutionContextInterface $context): void
+    {
+        if ($this->fechaCompra === null) {
+            return;
+        }
+
+        foreach ($this->ventas as $venta) {
+            if ($venta->getFechaVenta() !== null && $venta->getFechaVenta() < $this->fechaCompra) {
+                $context->buildViolation('La fecha de compra no puede ser posterior a una venta registrada.')
+                    ->atPath('fechaCompra')
+                    ->addViolation();
+                break;
+            }
+        }
+    }
+
     public function __toString(): string
 {
     return $this->matricula ?? '';

@@ -38,7 +38,7 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register, roles: ROLE_ADMIN }
-        - { path: ^/coche$, roles: PUBLIC_ACCESS, methods: [GET] }
+        - { path: ^/coche/?$, roles: PUBLIC_ACCESS, methods: [GET] }
         - { path: ^/coche, roles: ROLE_TRABAJADOR }
         - { path: ^/compra, roles: ROLE_TRABAJADOR }
         - { path: ^/venta, roles: ROLE_TRABAJADOR }

@@ -40,4 +40,12 @@ class VentaRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function getTotalIngresado(): float
+    {
+        return (float) $this->createQueryBuilder('venta')
+            ->select('COALESCE(SUM(venta.precio), 0)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

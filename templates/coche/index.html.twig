@@ -14,6 +14,7 @@
                 <th>Anios</th>
                 <th>FechaCompra</th>
                 <th>Color</th>
+                <th>Imagen</th>
                 <th>Disponible</th>
                 <th>actions</th>
             </tr>
@@ -27,6 +28,13 @@
                 <td>{{ coche.anios }}</td>
                 <td>{{ coche.fechaCompra ? coche.fechaCompra|date('Y-m-d') : '' }}</td>
                 <td>{{ coche.color }}</td>
+                <td>
+                    {% if coche.imagen %}
+                        <img src="{{ asset('uploads/' ~ coche.imagen) }}" alt="Imagen de {{ coche.matricula }}" width="200">
+                    {% else %}
+                        Sin imagen
+                    {% endif %}
+                </td>
                 <td>{{ coche.disponible ? 'Yes' : 'No' }}</td>
                 <td>
                     {% if is_granted('ROLE_TRABAJADOR') %}
@@ -37,7 +45,7 @@
             </tr>
         {% else %}
             <tr>
-                <td colspan="8">no records found</td>
+                <td colspan="9">no records found</td>
             </tr>
         {% endfor %}
         </tbody>
